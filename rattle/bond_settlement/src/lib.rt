@@ -1,0 +1,69 @@
+// Bond settlement core in Rattle — STATUS: UNVERIFIED SKETCH.
+//
+// Written from the upstream README and skills/rattle/SKILL.md at
+// anthropics/rattle commit 3237c1496bb7566637d2bacf51c67d8c984d4e56
+// (2026-12-17). It has NOT been compiled or proved: bootstrapping the
+// Rattle compiler needs x86-64 Linux, 32 GiB RAM and 4-6 hours on
+// 12 cores, which the machine this was written on does not have.
+// Expect the proof loop (bazel run //bond_settlement:bond_settlement.dev)
+// to demand loop invariants/lemmas and possibly syntax fixes. Do not
+// weaken these contracts to get a pass — that is the whole point.
+//
+// All money is integer cents. No floats: the default tactic does not
+// know Float, so yield pricing stays in Python.
+
+#![targets("x86_64-linux")]
+
+pub const MAX_FACE_CENTS: u64 = 1_000_000_000_000;
+pub const MAX_COUPON_BPS: u64 = 2_000;
+pub const MAX_DAYS_ACCRUED: u64 = 365;
+
+/// Annual coupon in cents, floored.
+/// Contract: never more than a fifth of face (2000 bps ceiling),
+/// and exact when face * bps is a multiple of 10000 (see specs).
+#[total]
+pub fn annual_coupon_cents(face_cents: u64, coupon_bps: u64) -> u64
+    requires { face_cents ≤ 1000000000000 }
+    requires { coupon_bps ≤ 2000 }
+    ensures { result * 5 ≤ face_cents + 4 }
+    ensures { result ≡ face_cents * coupon_bps / 10000 }
+{
+    face_cents * coupon_bps / 10_000
+}
+
+/// Accrued interest, actual/365, floored to whole cents.
+/// Contract: between zero and the full annual coupon, and equal to
+/// the spec function in specs/Lib.antt (which is where monotonicity
+/// in days_accrued is stated).
+#[total]
+pub fn accrued_cents(face_cents: u64, coupon_bps: u64, days_accrued: u64) -> u64
+    requires { face_cents ≤ 1000000000000 }
+    requires { coupon_bps ≤ 2000 }
+    requires { days_accrued ≤ 365 }
+    ensures { result ≤ annual_coupon_cents face_cents coupon_bps }
+    ensures { result ≡ specs.accrued face_cents coupon_bps days_accrued }
+{
+    annual_coupon_cents(face_cents, coupon_bps) * days_accrued / 365
+}
+
+/// Dirty (settlement) price = clean price + accrued interest.
+/// Contract: you never settle for less than the clean price, and
+/// the accrued part is exactly the accrued_cents contract above.
+/// Input bounds keep every intermediate inside u64 with room to spare:
+/// face*bps <= 2e15, annual*days <= 7.3e13, dirty <= 2e12 + 2e11.
+#[total]
+pub fn dirty_price_cents(
+    face_cents: u64,
+    coupon_bps: u64,
+    days_accrued: u64,
+    clean_price_cents: u64,
+) -> u64
+    requires { face_cents ≤ 1000000000000 }
+    requires { coupon_bps ≤ 2000 }
+    requires { days_accrued ≤ 365 }
+    requires { clean_price_cents ≤ 2000000000000 }
+    ensures { clean_price_cents ≤ result }
+    ensures { result ≡ clean_price_cents + accrued_cents face_cents coupon_bps days_accrued }
+{
+    clean_price_cents + accrued_cents(face_cents, coupon_bps, days_accrued)
+}

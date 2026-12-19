@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "learn-rattle"
+version = "0.1.0"
+description = "Learning Anthropic's Rattle: a contract-verified bond settlement core with a Python wrapper"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[project.scripts]
+bond-settlement = "learn_rattle.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

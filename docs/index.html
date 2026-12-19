@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>learn-rattle — a verified bond settlement calculator</title>
+<style>
+body{background:#fff1e5;color:#33302e;font-family:Georgia,serif;max-width:44rem;margin:2rem auto;padding:0 1rem;line-height:1.55}
+h1{font-weight:normal;border-bottom:2px solid #990f3d;padding-bottom:.4rem}
+a{color:#0d7680} code{background:#f2e5d8;padding:.1rem .3rem}
+.notice{border-left:4px solid #990f3d;padding:.5rem 1rem;background:#fdf7ef}
+</style>
+</head>
+<body>
+<h1>learn-rattle</h1>
+<p>Learning <a href="https://github.com/anthropics/rattle">Rattle</a>,
+Anthropic's Rust-like language for proving programs correct down to the
+x86-64 executable bytes, through a bond settlement calculator whose
+contracts say accrued interest is never negative, never exceeds the
+annual coupon, and the dirty price is never below the clean price.</p>
+<p class="notice">Honest status: the Python wrapper is built and tested;
+the Rattle core is an unverified sketch. Bootstrapping the compiler
+needs 32 GiB of RAM and 4–6 hours on 12 cores.</p>
+<p>Python talks to Rattle the only way available today: a subprocess
+with a tiny text protocol, falling back to a tested Python reference
+implementation and saying so. See the repository README for the
+architecture, contracts, lessons learned and sources.</p>
+</body>
+</html>

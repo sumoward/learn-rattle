@@ -1,0 +1,29 @@
+-- Spec for the bond settlement core. STATUS: UNVERIFIED SKETCH,
+-- written from skills/rattle/SKILL.md; imports are the block that
+-- skill says to paste into every AnTT file. Not yet checked by AnTT.
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, Err, List, None, Ok, Option, Result, Some, [], bit_and, bit_or, bit_xor, cond, drop, eqb, false,
+    inl, inr, leb, length, ltb, max, min, not, pos, refl, take, true, ℕ, ℤ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌*ℤ◌, ◌++◌,
+    ◌+◌, ◌+ℤ◌, ◌-◌, ◌-ℤ◌, ◌/◌, ◌<◌, ◌<ℤ◌, ◌>◌, ◌^◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌≤ℤ◌, ◌≥◌, ◌⊎◌
+from native.List use
+    elements, get_elem?, get_elem?-eq-get_or, get_elem?-eq-none, get_or, lengths, replicate, set
+from std.List use Perm, append-nil, append_assoc, map, reverse
+use std.List.Perm
+from std.Path use ap, subst, sym, ◌∙◌
+
+-- Accrued interest, actual/365, floored. Mirrors lib.rt exactly;
+-- the ensures clause in lib.rt ties the code to this definition.
+abbrev pub accrued : ℕ → ℕ → ℕ → ℕ
+accrued face_cents coupon_bps days_accrued =
+  (face_cents * coupon_bps / 10000) * days_accrued / 365
+
+-- The property a settlement desk actually cares about, stated for
+-- the proof loop: accrued interest never decreases as days pass.
+-- (To be proved as a lemma in proofs/Lib.antt; division monotonicity
+-- is the expected sticking point.)
+abbrev pub accrued-monotonic : Type 0
+accrued-monotonic =
+  (face_cents coupon_bps d1 d2 : ℕ) → d1 ≤ d2 →
+  accrued face_cents coupon_bps d1 ≤ accrued face_cents coupon_bps d2

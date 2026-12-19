@@ -1,0 +1,13 @@
+-- Proof entry point. STATUS: UNVERIFIED SKETCH.
+-- Per skills/rattle/SKILL.md: start with the default tactic, run
+--   bazel run //bond_settlement:bond_settlement.dev
+-- copy open-goal names from the output (never guess them), and add
+-- lemmas here. Expect twenty or more .dev runs. Never weaken a
+-- contract, add axioms, or use proved = False / unproved to pass.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+
+pub ruleset default_tactic = (auto)

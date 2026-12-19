@@ -1,0 +1,12 @@
+# Sketch based on skills/rattle/SKILL.md ("A whole crate").
+# Rattle assumes a Bazel monorepo; from an outside module the
+# local_path_override in MODULE.bazel names the upstream rattle/ folder.
+# See upstream rattle/tests/outside for the supported outside layout.
+# UNVERIFIED: no Rattle toolchain was available when this was written.
+
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "bond_settlement",
+    deps = ["@rattle//library/std"],
+)
